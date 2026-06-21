@@ -1,0 +1,46 @@
+<div class="account-container">
+
+  <div class="account-card">
+
+    <h2>Create Account</h2>
+
+    <input
+      type="text"
+      [(ngModel)]="holderName"
+      placeholder="Account Holder Name"
+    />
+
+    <input
+      type="number"
+      [(ngModel)]="balance"
+      placeholder="Opening Balance"
+    />
+
+    <button (click)="createAccount()">
+      Create Account
+    </button>
+
+    <div *ngIf="response">
+
+      <h3>Account Created</h3>
+
+      <p>
+        <strong>Account No:</strong>
+        {{response.accountNo}}
+      </p>
+
+      <p>
+        <strong>Holder Name:</strong>
+        {{response.holderName}}
+      </p>
+
+      <p>
+        <strong>Balance:</strong>
+        {{response.balance}}
+      </p>
+
+    </div>
+
+  </div>
+
+</div>

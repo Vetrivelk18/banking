@@ -1,0 +1,96 @@
+body {
+  margin: 0;
+}
+
+.dashboard-container {
+  min-height: 100vh;
+  padding: 40px;
+  background: linear-gradient(
+    135deg,
+    #1e3c72,
+    #2a5298
+  );
+}
+
+.header {
+  text-align: center;
+  color: white;
+  margin-bottom: 40px;
+}
+
+.header h1 {
+  font-size: 42px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 25px;
+}
+
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: 0 8px 25px rgba(0,0,0,.2);
+}
+
+.card:hover {
+  transform: translateY(-8px);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal {
+  width: 400px;
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+}
+
+.modal input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 15px;
+  box-sizing: border-box;
+}
+
+.create-btn {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  background: #2a5298;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+
+.close-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+
+  background: #28a745;
+  color: white;
+
+  padding: 15px 25px;
+  border-radius: 8px;
+
+  box-shadow: 0 5px 15px rgba(0,0,0,.2);
+}

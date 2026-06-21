@@ -1,0 +1,48 @@
+<div class="login-container">
+
+  <div class="login-card">
+
+    <h2>Banking Login</h2>
+
+    <input
+      type="email"
+      [(ngModel)]="email"
+      placeholder="Email"
+    />
+
+    <input
+      type="password"
+      [(ngModel)]="password"
+      placeholder="Password"
+    />
+
+    <button (click)="login()">Login</button>
+
+    <p>
+      New User?
+      <a (click)="openRegister()" style="cursor:pointer;color:blue">
+        Register
+      </a>
+    </p>
+
+  </div>
+
+</div>
+
+<!-- REGISTER POPUP -->
+<div class="modal-backdrop" *ngIf="showRegisterPopup">
+
+  <div class="modal">
+
+    <h2>Register</h2>
+
+    <input type="email" placeholder="Email" />
+    <input type="password" placeholder="Password" />
+
+    <button>Register</button>
+
+    <button (click)="closeRegister()">Close</button>
+
+  </div>
+
+</div>
