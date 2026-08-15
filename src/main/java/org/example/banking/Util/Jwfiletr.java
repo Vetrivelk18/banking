@@ -23,16 +23,41 @@ public class Jwfiletr extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String authheader = request.getHeader("Authorization");
 
-        if(authheader != null && authheader.startsWith("Bearer ")){
+        //String authheader = request.getHeader("Authorization");
+
+        System.out.println("Authorization Header: " + authheader);
+
+        if (authheader != null && authheader.startsWith("Bearer ")) {
 
             String token = authheader.substring(7);
 
-            if (Jwtutil.validatetoken(token)){
+            System.out.println("Token received: " + token);
+
+            boolean valid = Jwtutil.validatetoken(token);
+
+            System.out.println("Token valid: " + valid);
+
+            if (valid) {
                 String email = Jwtutil.extractmail(token);
-                var auth = new UsernamePasswordAuthenticationToken(email,null, List.of());
+
+                System.out.println("Email from token: " + email);
+
+                var auth = new UsernamePasswordAuthenticationToken(
+                        email,
+                        null,
+                        List.of()
+                );
+
                 SecurityContextHolder.getContext().setAuthentication(auth);
+
+                System.out.println(
+                        "Authenticated: " +
+                                SecurityContextHolder.getContext().getAuthentication()
+                );
             }
         }
-        filterChain.doFilter(request,response);
+
+        filterChain.doFilter(request, response);
+
     }
 }

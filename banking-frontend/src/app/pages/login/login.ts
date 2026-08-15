@@ -13,16 +13,17 @@ import { AuthService } from '../../services/auth.service';
 })
 export class Login {
 
+  // LOGIN
   email = '';
   password = '';
 
   loading = false;
   errorMsg = '';
 
+  // REGISTER POPUP
   showRegisterPopup = false;
 
   // REGISTER FIELDS
-  regName = '';
   regEmail = '';
   regPassword = '';
 
@@ -32,6 +33,7 @@ export class Login {
   ) {}
 
   // ---------------- LOGIN ----------------
+
   login() {
 
     if (!this.email || !this.password) {
@@ -47,27 +49,36 @@ export class Login {
       password: this.password
     };
 
+    console.log("Login Payload:", payload);
+
     this.authService.login(payload).subscribe({
+
       next: (res: any) => {
 
         this.loading = false;
 
-        // JWT STORE (IMPORTANT PART)
         localStorage.setItem('token', res.token);
 
-        console.log('JWT TOKEN:', res.token);
+        console.log("JWT:", res.token);
 
         this.router.navigate(['/dashboard']);
       },
 
-      error: () => {
+      error: (err) => {
+
         this.loading = false;
+
+        console.error(err);
+
         this.errorMsg = 'Invalid credentials';
       }
+
     });
+
   }
 
-  // ---------------- REGISTER POPUP ----------------
+  // ---------------- REGISTER ----------------
+
   openRegister() {
     this.showRegisterPopup = true;
   }
@@ -78,20 +89,45 @@ export class Login {
 
   register() {
 
+    if (!this.regEmail || !this.regPassword) {
+      alert("Email and Password are required");
+      return;
+    }
+
     const payload = {
-      //name: this.regName,
       email: this.regEmail,
       password: this.regPassword
     };
 
+    console.log("Register Payload:", payload);
+
     this.authService.register(payload).subscribe({
+
       next: () => {
-        alert('Registration successful');
+
+        alert("Registration successful");
+
+        this.regEmail = '';
+        this.regPassword = '';
+
         this.closeRegister();
+
       },
-      error: () => {
-        alert('Registration failed');
+
+      error: (err) => {
+
+         console.error(err);
+
+         console.log("Status:", err.status);
+         console.log("Response:", err.error);
+
+         alert(err.error);
+
+
       }
+
     });
+
   }
+
 }

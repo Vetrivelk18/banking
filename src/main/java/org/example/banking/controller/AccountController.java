@@ -17,13 +17,8 @@ public class AccountController {
     }
 
     @PostMapping("/create")
-    public AccountResponse create(@Valid @RequestBody AccountRequest request) {
-
-        System.out.println(">>> CONTROLLER HIT");
-       // System.out.println("AccountNo: " + request.getAccountNo());
-
-        System.out.println("HolderName: " + request.getHolderName());
-        System.out.println("Balance: " + request.getBalance());
+    public AccountResponse createAccount(
+            @Valid @RequestBody AccountRequest request) {
 
         return service.createAccount(request);
     }

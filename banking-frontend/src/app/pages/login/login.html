@@ -25,6 +25,10 @@
       </a>
     </p>
 
+    <p style="color:red" *ngIf="errorMsg">
+      {{ errorMsg }}
+    </p>
+
   </div>
 
 </div>
@@ -36,10 +40,19 @@
 
     <h2>Register</h2>
 
-    <input type="email" placeholder="Email" />
-    <input type="password" placeholder="Password" />
+    <input
+      type="email"
+      [(ngModel)]="regEmail"
+      placeholder="Email"
+    />
 
-    <button>Register</button>
+    <input
+      type="password"
+      [(ngModel)]="regPassword"
+      placeholder="Password"
+    />
+
+    <button (click)="register()">Register</button>
 
     <button (click)="closeRegister()">Close</button>
 

@@ -15,7 +15,9 @@ export class Dashboard {
   showCreatePopup = false;
 
   holderName = '';
-  balance: number = 0;
+  mobileNo = '';
+  dob = '';
+  balance: number | null = null;
 
   showToast = false;
   toastMessage = '';
@@ -30,16 +32,30 @@ export class Dashboard {
     this.showCreatePopup = false;
   }
 
+  comingSoon(feature: string) {
+
+    this.toastMessage = `${feature} feature coming soon`;
+
+    this.showToast = true;
+
+    setTimeout(() => {
+      this.showToast = false;
+    }, 2500);
+
+  }
+
   createAccount() {
 
     const token = localStorage.getItem('token');
 
-    console.log('TOKEN = ', token);
-
     const payload = {
       holderName: this.holderName,
+      mobileNo: this.mobileNo,
+      dob: this.dob,
       balance: this.balance
     };
+
+    console.log("Create Account Payload:", payload);
 
     this.http.post(
       'http://localhost:8080/api/account/create',
@@ -53,32 +69,66 @@ export class Dashboard {
 
       next: (res: any) => {
 
-        console.log('SUCCESS', res);
+        console.log("Success:", res);
 
-        this.toastMessage = '✅ Account Created Successfully';
+        this.toastMessage = "✅ Account created successfully";
         this.showToast = true;
 
-        this.holderName = '';
-        this.balance = 0;
-
         this.showCreatePopup = false;
+
+        // Clear form
+        this.holderName = '';
+        this.mobileNo = '';
+        this.dob = '';
+        this.balance = null;
 
         setTimeout(() => {
           this.showToast = false;
         }, 3000);
+
       },
 
       error: (err: any) => {
 
-        console.error('ERROR', err);
+        console.error("Create Account Error:", err);
 
-        this.toastMessage = '❌ Failed To Create Account';
+        if (err.status === 400) {
+
+          // Backend returns JSON
+          if (err.error?.error === "Account already exists for this user") {
+
+            this.toastMessage = "⚠️ Account already exists.";
+
+          }
+          // Backend returns plain text
+          else if (typeof err.error === 'string' &&
+                   err.error.includes("Account already exists")) {
+
+            this.toastMessage = "⚠️ Account already exists.";
+
+          }
+          else {
+
+            this.toastMessage = "❌ Failed to create account.";
+
+          }
+
+        } else {
+
+          this.toastMessage = "❌ Server error.";
+
+        }
+
         this.showToast = true;
 
         setTimeout(() => {
           this.showToast = false;
         }, 3000);
+
       }
+
     });
+
   }
+
 }

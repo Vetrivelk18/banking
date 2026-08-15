@@ -3,45 +3,67 @@ package org.example.banking.service;
 import org.example.banking.dto.AccountRequest;
 import org.example.banking.dto.AccountResponse;
 import org.example.banking.entity.Account;
+import org.example.banking.entity.User;
 import org.example.banking.repository.AccountRepo;
+import org.example.banking.repository.Useraccount;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AccountCreation {
 
-    private final AccountRepo repo;
+    private final AccountRepo accountRepo;
+    private final Useraccount userRepo;
 
-    public AccountCreation(AccountRepo repo) {
-        this.repo = repo;
+    public AccountCreation(AccountRepo accountRepo,
+                           Useraccount userRepo) {
+        this.accountRepo = accountRepo;
+        this.userRepo = userRepo;
     }
 
     @Transactional
     public AccountResponse createAccount(AccountRequest request) {
-        System.out.println(">>> SERVICE HIT: Automating account generation");
 
-        // 1. Generate the unique account number internally
-        String generatedNo = generateUniqueAccountNo();
+        // Logged-in user's email from JWT
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
 
-        // 2. Map request and generated number to Entity
-        Account acc = new Account();
-        acc.setAccountNo(generatedNo);
-        acc.setHolderName(request.getHolderName());
-        acc.setBalance(request.getBalance());
+        // Fetch logged-in user
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        System.out.println(">>> SAVING ACCOUNT: " + generatedNo);
-        Account saved = repo.save(acc);
+        // Allow only one account per user
+        if (accountRepo.existsByUser(user)) {
+            throw new RuntimeException("Account already exists for this user");
+        }
+
+        // Create new account
+        Account account = new Account();
+
+        account.setAccountNo(generateAccountNumber());
+        account.setHolderName(request.getHolderName());
+        account.setBalance(request.getBalance());
+        account.setMobileNo(request.getMobileNo());
+        account.setDob(request.getDob());
+
+        // Link account with logged-in user
+        account.setUser(user);
+
+        Account saved = accountRepo.save(account);
 
         return new AccountResponse(
                 saved.getAccountNo(),
                 saved.getHolderName(),
-                saved.getBalance()
+                saved.getBalance(),
+                saved.getMobileNo(),
+                saved.getDob()
         );
     }
 
-    private String generateUniqueAccountNo() {
-        // Generates a simple ID with a "BK-" prefix and current timestamp [cite: 38, 59]
-        // Note: In high-concurrency, consider a Database Sequence [cite: 62, 63]
+    private String generateAccountNumber() {
         return "BK-" + System.currentTimeMillis();
     }
 }

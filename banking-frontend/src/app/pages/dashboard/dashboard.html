@@ -7,31 +7,59 @@
 
   <div class="cards">
 
+    <!-- CREATE ACCOUNT -->
     <div class="card" (click)="openCreatePopup()">
       <h2>➕ Create Account</h2>
-      <p>Create a new customer account</p>
+      <p>Create your bank account</p>
     </div>
 
-    <div class="card">
+    <!-- MY ACCOUNT -->
+    <div class="card" (click)="comingSoon('My Account')">
+      <h2>🏦 My Account</h2>
+      <p>View your account details</p>
+    </div>
+
+    <!-- TRANSFER -->
+    <div class="card" (click)="comingSoon('Transfer Money')">
       <h2>💸 Transfer Money</h2>
-      <p>Transfer funds securely</p>
+      <p>Transfer money securely</p>
     </div>
 
-    <div class="card">
+    <!-- TRANSACTIONS -->
+    <div class="card" (click)="comingSoon('Transactions')">
       <h2>📜 Transactions</h2>
       <p>View transaction history</p>
     </div>
 
-    <div class="card">
+    <!-- PROFILE -->
+    <div class="card" (click)="comingSoon('Profile')">
       <h2>👤 Profile</h2>
-      <p>Manage customer details</p>
+      <p>Manage your profile</p>
+    </div>
+
+    <!-- DEPOSIT -->
+    <div class="card" (click)="comingSoon('Deposit')">
+      <h2>💰 Deposit</h2>
+      <p>Deposit money</p>
+    </div>
+
+    <!-- WITHDRAW -->
+    <div class="card" (click)="comingSoon('Withdraw')">
+      <h2>🏧 Withdraw</h2>
+      <p>Withdraw money</p>
+    </div>
+
+    <!-- BENEFICIARY -->
+    <div class="card" (click)="comingSoon('Beneficiary')">
+      <h2>👥 Beneficiary</h2>
+      <p>Manage beneficiaries</p>
     </div>
 
   </div>
 
 </div>
 
-<!-- CREATE ACCOUNT MODAL -->
+<!-- CREATE ACCOUNT POPUP -->
 
 <div class="modal-backdrop" *ngIf="showCreatePopup">
 
@@ -42,7 +70,18 @@
     <input
       type="text"
       [(ngModel)]="holderName"
-      placeholder="Account Holder Name"
+      placeholder="Holder Name"
+    />
+
+    <input
+      type="text"
+      [(ngModel)]="mobileNo"
+      placeholder="Mobile Number"
+    />
+
+    <input
+      type="date"
+      [(ngModel)]="dob"
     />
 
     <input
