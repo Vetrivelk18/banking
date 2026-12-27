@@ -1,22 +1,51 @@
 services:
   postgres:
-    image: postgres:15
-    container_name: loan_postgres
+    image: postgres:16
     environment:
-      POSTGRES_DB: loan_db
-      POSTGRES_USER: vetrivelpandian
-      POSTGRES_PASSWORD: Vetrimaxx@18
+      POSTGRES_DB: banking
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
     ports:
       - "5432:5432"
+    volumes:
+      - banking_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d banking"]
+      interval: 5s
+      retries: 10
 
   app:
-    image: vetrivelk18/banking-app:latest
-    container_name: banking_app
+    build: .
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/loan_db
-      SPRING_DATASOURCE_USERNAME: vetrivelpandian
-      SPRING_DATASOURCE_PASSWORD: Vetrimaxx@18
+      DB_URL: jdbc:postgresql://postgres:5432/banking
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?set in .env}
     ports:
       - "8080:8080"
+
+  # Throwaway database for ./mvnw test, separate so tests never touch your data.
+  postgres-test:
+    image: postgres:16
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: banking_test
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+
+  # Used by docs/KAFKA_PRACTICE.md
+  kafka:
+    image: apache/kafka:4.1.0
+    profiles: ["kafka"]
+    ports:
+      - "9092:9092"
+
+volumes:
+  banking_data:

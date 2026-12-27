@@ -14,17 +14,14 @@ import { HttpClient } from '@angular/common/http';
 export class AccountCreate {
 
      holderName = '';
-     balance = '';
 
      constructor(private http: HttpClient){}
 
      response: any;
 
      createAccount(){
-         console.log('Create Account Clicked');
          const payload = {
-             holderName:this.holderName,
-             balance: this.balance
+             holderName:this.holderName
 
            };
          this.http.post('http://localhost:8080/api/account/create',

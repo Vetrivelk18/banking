@@ -1,6 +1,7 @@
 package org.example.banking.dto;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -16,6 +17,7 @@ public class TransferRequest {
 
     @NotNull(message = "Amount is required")
     @DecimalMin(value = "1.0", inclusive = true, message = "Minimum transfer amount is 1.0")
+    @Digits(integer = 12, fraction = 2, message = "Amount can have at most 2 decimal places")
     private BigDecimal amount;
 
     public TransferRequest() {}

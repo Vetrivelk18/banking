@@ -17,7 +17,6 @@ export class Dashboard {
   holderName = '';
   mobileNo = '';
   dob = '';
-  balance: number | null = null;
 
   showToast = false;
   toastMessage = '';
@@ -51,11 +50,8 @@ export class Dashboard {
     const payload = {
       holderName: this.holderName,
       mobileNo: this.mobileNo,
-      dob: this.dob,
-      balance: this.balance
+      dob: this.dob
     };
-
-    console.log("Create Account Payload:", payload);
 
     this.http.post(
       'http://localhost:8080/api/account/create',
@@ -80,7 +76,6 @@ export class Dashboard {
         this.holderName = '';
         this.mobileNo = '';
         this.dob = '';
-        this.balance = null;
 
         setTimeout(() => {
           this.showToast = false;
@@ -92,7 +87,7 @@ export class Dashboard {
 
         console.error("Create Account Error:", err);
 
-        if (err.status === 400) {
+        if (err.status === 400 || err.status === 409) {
 
           // Backend returns JSON
           if (err.error?.error === "Account already exists for this user") {

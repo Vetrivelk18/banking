@@ -1,12 +1,14 @@
 package org.example.banking.controller;
 
+import jakarta.validation.Valid;
 import org.example.banking.Util.Jwtutil;
+import org.example.banking.dto.LoginRequest;
+import org.example.banking.dto.RegisterRequest;
 import org.example.banking.entity.User;
+import org.example.banking.exception.ApiException;
 import org.example.banking.repository.Useraccount;
 import org.example.banking.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,67 +18,37 @@ import java.util.Map;
 @RequestMapping("/auth")
 public class AuthController {
 
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
+    private final Useraccount useraccount;
+    private final PasswordEncoder passwordEncoder;
+    private final Jwtutil jwtutil;
 
-    @Autowired
-    private Useraccount useraccount;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private Jwtutil jwtutil;
+    public AuthController(UserService userService, Useraccount useraccount,
+                          PasswordEncoder passwordEncoder, Jwtutil jwtutil) {
+        this.userService = userService;
+        this.useraccount = useraccount;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtutil = jwtutil;
+    }
 
     @PostMapping("/register")
-    public ResponseEntity<String> registerUser(
-            @RequestBody Map<String, String> body) {
-
-        String email = body.get("email");
-        String password = body.get("password");
-
-        if (useraccount.findByEmail(email).isPresent()) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("Email already registered");
+    public Map<String, String> registerUser(@Valid @RequestBody RegisterRequest request) {
+        if (useraccount.findByEmail(request.email()).isPresent()) {
+            throw new ApiException(HttpStatus.CONFLICT, "Email already registered");
         }
-
-        String encodedPassword = passwordEncoder.encode(password);
-
-        User user = User.builder()
-                .email(email)
-                .password(encodedPassword)
-                .build();
-
-        userService.saveUser(user);
-
-        return ResponseEntity.ok("Account Created Successfully");
+        userService.saveUser(User.builder()
+                .email(request.email())
+                .password(passwordEncoder.encode(request.password()))
+                .build());
+        return Map.of("message", "Account Created Successfully");
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> userLogin(
-            @RequestBody Map<String, String> body) {
-
-        String email = body.get("email");
-        String password = body.get("password");
-
-        var userOptional = useraccount.findByEmail(email);
-
-        if (userOptional.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("User not found");
-        }
-
-        User user = userOptional.get();
-
-        if (!passwordEncoder.matches(password, user.getPassword())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body("Invalid Password");
-        }
-
-        String token = jwtutil.Generatetoken(email);
-
-        return ResponseEntity.ok(
-                Map.of("token", token)
-        );
+    public Map<String, String> userLogin(@Valid @RequestBody LoginRequest request) {
+        // Same answer for unknown email and wrong password, so it doesn't reveal who is registered.
+        User user = useraccount.findByEmail(request.email())
+                .filter(u -> passwordEncoder.matches(request.password(), u.getPassword()))
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
+        return Map.of("token", jwtutil.Generatetoken(user.getEmail()));
     }
 }

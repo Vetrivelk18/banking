@@ -49,8 +49,6 @@ export class Login {
       password: this.password
     };
 
-    console.log("Login Payload:", payload);
-
     this.authService.login(payload).subscribe({
 
       next: (res: any) => {
@@ -58,8 +56,6 @@ export class Login {
         this.loading = false;
 
         localStorage.setItem('token', res.token);
-
-        console.log("JWT:", res.token);
 
         this.router.navigate(['/dashboard']);
       },
@@ -99,8 +95,6 @@ export class Login {
       password: this.regPassword
     };
 
-    console.log("Register Payload:", payload);
-
     this.authService.register(payload).subscribe({
 
       next: () => {
@@ -121,7 +115,7 @@ export class Login {
          console.log("Status:", err.status);
          console.log("Response:", err.error);
 
-         alert(err.error);
+         alert(err.error?.error ?? err.error?.password ?? err.error?.email ?? 'Registration failed');
 
 
       }

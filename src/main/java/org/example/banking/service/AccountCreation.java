@@ -4,22 +4,33 @@ import org.example.banking.dto.AccountRequest;
 import org.example.banking.dto.AccountResponse;
 import org.example.banking.entity.Account;
 import org.example.banking.entity.User;
+import org.example.banking.exception.ApiException;
 import org.example.banking.repository.AccountRepo;
 import org.example.banking.repository.Useraccount;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.security.SecureRandom;
+
 @Service
 public class AccountCreation {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     private final AccountRepo accountRepo;
     private final Useraccount userRepo;
+    private final BigDecimal openingBalance;
 
     public AccountCreation(AccountRepo accountRepo,
-                           Useraccount userRepo) {
+                           Useraccount userRepo,
+                           @Value("${banking.opening-balance:0}") BigDecimal openingBalance) {
         this.accountRepo = accountRepo;
         this.userRepo = userRepo;
+        this.openingBalance = openingBalance;
     }
 
     @Transactional
@@ -33,11 +44,11 @@ public class AccountCreation {
 
         // Fetch logged-in user
         User user = userRepo.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "User not found"));
 
         // Allow only one account per user
         if (accountRepo.existsByUser(user)) {
-            throw new RuntimeException("Account already exists for this user");
+            throw new ApiException(HttpStatus.CONFLICT, "Account already exists for this user");
         }
 
         // Create new account
@@ -45,7 +56,7 @@ public class AccountCreation {
 
         account.setAccountNo(generateAccountNumber());
         account.setHolderName(request.getHolderName());
-        account.setBalance(request.getBalance());
+        account.setBalance(openingBalance); // set by the bank, never by the client
         account.setMobileNo(request.getMobileNo());
         account.setDob(request.getDob());
 
@@ -64,6 +75,6 @@ public class AccountCreation {
     }
 
     private String generateAccountNumber() {
-        return "BK-" + System.currentTimeMillis();
+        return "BK-" + String.format("%012d", RANDOM.nextLong(1_000_000_000_000L));
     }
 }

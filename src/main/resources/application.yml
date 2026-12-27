@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/banking}
+    username: ${POSTGRES_USER:banking}
+    password: ${POSTGRES_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+jwt:
+  # No default on purpose: the app must not start with a known signing key.
+  secret: ${JWT_SECRET}
+  expiration-ms: 3600000
+banking:
+  opening-balance: 1000.00

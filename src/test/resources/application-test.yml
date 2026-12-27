@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5433/banking_test}
+    username: test
+    password: test
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+jwt:
+  secret: test-only-signing-key-that-is-longer-than-32-bytes
+banking:
+  opening-balance: 1000.00

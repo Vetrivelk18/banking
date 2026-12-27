@@ -1,74 +1,40 @@
 package org.example.banking.service;
 
 import org.example.banking.dto.TransferRequest;
-import org.example.banking.entity.Account;
-import org.example.banking.repository.AccountRepo;
+import org.example.banking.dto.TransferResponse;
+import org.example.banking.exception.ApiException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-
+/**
+ * Runs a transfer and records failures.
+ *
+ * <p>Deliberately not @Transactional: by the time the catch block runs, the transfer has rolled
+ * back and released its connection, so the failure record commits on its own. Writing it from
+ * inside the transfer with REQUIRES_NEW would need a second connection while holding the first,
+ * and enough simultaneous transfers could then exhaust the pool and block each other.
+ */
 @Service
 public class TransactionService {
 
-    private final AccountRepo repo;
+    private final TransferExecutor executor;
     private final AuditService auditService;
 
-    public TransactionService(AccountRepo repo, AuditService auditService) {
-        this.repo = repo;
+    public TransactionService(TransferExecutor executor, AuditService auditService) {
+        this.executor = executor;
         this.auditService = auditService;
     }
 
-    @Transactional
-    public String transfer(TransferRequest request) {
-
-        // ❌ Same account check
-        if (request.getFromAccount().equals(request.getToAccount())) {
-            throw new RuntimeException("Same account transfer not allowed");
-        }
-
+    public TransferResponse transfer(String userEmail, String idempotencyKey, TransferRequest request) {
         try {
-            Account from = repo.findByAccountNo(request.getFromAccount())
-                    .orElseThrow(() -> new RuntimeException("From account not found"));
-
-            Account to = repo.findByAccountNo(request.getToAccount())
-                    .orElseThrow(() -> new RuntimeException("To account not found"));
-
-            BigDecimal amount = request.getAmount();
-
-            // ❌ Insufficient balance
-            if (from.getBalance().compareTo(amount) < 0) {
-                throw new RuntimeException("Insufficient balance");
+            return executor.execute(userEmail, idempotencyKey, request);
+        } catch (RuntimeException e) {
+            String reason = e instanceof ApiException ? e.getMessage() : "Unexpected error";
+            try {
+                auditService.audit(request.getFromAccount(), request.getToAccount(),
+                        request.getAmount(), "FAILED", reason);
+            } catch (RuntimeException auditFailure) {
+                e.addSuppressed(auditFailure); // keep the original error
             }
-
-            // ✅ Transfer logic
-            from.setBalance(from.getBalance().subtract(amount));
-            to.setBalance(to.getBalance().add(amount));
-
-            repo.save(from);
-            repo.save(to);
-
-            auditService.audit(
-                    from.getAccountNo(),
-                    to.getAccountNo(),
-                    amount,
-                    "SUCCESS",
-                    "Amount was successfully transfered"
-            );
-
-            return "Transfer successful";
-
-        } catch (Exception e) {
-
-            String reason = (e.getMessage() != null) ? e.getMessage() : "Unexpected error";
-            auditService.audit(
-                    request.getFromAccount(),
-                    request.getToAccount(),
-                    request.getAmount(),
-                    "FAILED",
-                    reason
-            );
-
             throw e;
         }
     }
