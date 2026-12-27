@@ -33,7 +33,7 @@ public class TransferExecutor {
     public TransferResponse execute(String userEmail, String idempotencyKey, TransferRequest request) {
         String fromNo = request.getFromAccount();
         String toNo = request.getToAccount();
-        BigDecimal amount = request.getAmount();
+        BigDecimal amount = request.getAmount().setScale(2);
 
         if (fromNo.equals(toNo)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Same account transfer not allowed");
